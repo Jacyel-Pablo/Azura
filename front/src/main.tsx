@@ -1,0 +1,72 @@
+import { StrictMode, useEffect } from 'react'
+import { createRoot } from 'react-dom/client'
+import { createBrowserRouter, RouterProvider } from 'react-router-dom'
+import { useState } from 'react'
+import './index.css'
+import Index from './paginas/index.tsx'
+import Cadastro from './paginas/cadastro.tsx'
+import Dashboard from './paginas/dashboard.tsx'
+
+const backend: string = "http://localhost:8000"
+
+const pagProtect: any = {
+  "/dashboard": <Dashboard/>
+}
+
+function VerificarPag()
+{
+  // Criar um useState para mostra a pagina atual
+  const [ pag, setPag ] = useState(<p>Carregando...</p>)
+
+  useEffect(() => {
+    async function main()
+    {
+      const token = await cookieStore.get("jwt")
+
+      await fetch(`${backend}/usuarios/verificar_jwt/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          "jwt": token?.value
+        })
+
+      }).then(res => res.json()).then(res => {
+        if (res.result != undefined) {
+          setPag(pagProtect[location.pathname])
+
+        } else {
+          location.href = "/"
+        }
+      })
+    }
+
+    main()
+  }, [])
+
+  return pag
+}
+
+const rotas = createBrowserRouter(
+  [
+    {
+      path: "/",
+      element: <Index backend={backend}/>
+    },
+    {
+      path: "/cadastro",
+      element: <Cadastro backend={backend}/>
+    },
+    {
+      path: "/dashboard",
+      element: <VerificarPag/>
+    },
+  ]
+)
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <RouterProvider router={rotas} />
+  </StrictMode>,
+)
