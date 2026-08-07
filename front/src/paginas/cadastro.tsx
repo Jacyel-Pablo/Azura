@@ -123,9 +123,15 @@ export default function Cadastro(props: Props)
     // Api para pegar o csrftoken
     useEffect(() => {
         function getCookie() {
-            fetch(`${backend}/csrftoken/`).then(res => res.json()).then(async res => {
-                cookieStore.set("csrftoken", res.csrfToken)
-                setCookie(res.csrfToken)
+            fetch(`${backend}/usuarios/csrftoken/`, {credentials: "include"}).then(res => res.json()).then(async res => {
+                if (res.valor) {
+                    cookieStore.set("csrftoken", res.valor)
+
+                    setCookie(res.valor)
+
+                } else {
+                    alert(res.error)
+                }
 
             })
         }

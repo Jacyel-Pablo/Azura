@@ -59,11 +59,15 @@ export default function Index(props: Props)
 
     useEffect(() => {
         async function getCookie() {
-            fetch(`${backend}/csrftoken/`).then(res => res.json()).then(async res => {
-                cookieStore.set("csrftoken", res.csrfToken)
+            fetch(`${backend}/usuarios/csrftoken/`, {credentials: "include"}).then(res => res.json()).then(async res => {
+                if (res.valor) {
+                    cookieStore.set("csrftoken", res.valor)
 
-                setCsrftoken(res.csrfToken)
+                    setCsrftoken(res.valor)
 
+                } else {
+                    alert(res.error)
+                }
             })
         }
 

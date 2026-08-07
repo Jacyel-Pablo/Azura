@@ -1,6 +1,7 @@
 from dotenv import load_dotenv
 import os
 from django.shortcuts import render
+from django.middleware.csrf import get_token
 from json import loads
 from django.http import JsonResponse
 from cryptography.fernet import Fernet
@@ -38,18 +39,14 @@ def removerBytes(texto):
     return texto_decodificado
 
 @csrf_exempt
-def teste(request):
+def csrftoken(request):
     try:
-        dados = loads(request.body)
+        return JsonResponse({"valor": get_token(request)})
 
-        print(dados)
+    except Exception as e:
+        print(f"ocorreu um erro {e}")
 
-        return JsonResponse({"validate": True})
-
-    except:
-        print("ocorreu um erro")
-
-        return JsonResponse({"validate": False})
+        return JsonResponse({"error": "Não foi possivel enviar o token de registro"})
 
 def criarUsuario(request):
     f = Fernet(os.environ['SECRET_KEY'].encode()) # Cria uma instância do Fernet usando a chave secreta
