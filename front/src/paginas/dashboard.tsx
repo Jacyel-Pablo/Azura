@@ -73,11 +73,11 @@ export default function Dashboard(props: Props)
     }
 
     return (
-        <div className="h-[100vh] w-[100vw] overflow-hidden bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex">
+        <div className="relative h-[100dvh] w-full bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex">
 
             {/* Janela de confirma apagar a conta */}
             {mostrarConfirmacao ? 
-                <div className="h-[100vh] w-[100vw] bg-gray-500/80 fixed">
+                <div className="h-[100dvh] w-[100dvw] bg-gray-500/80 fixed">
                     <div className="h-full w-full flex items-center justify-center">
                         <div className="h-[70%] w-full lg:w-[50%] bg-white rounded-3xl border-4">
 
@@ -99,7 +99,7 @@ export default function Dashboard(props: Props)
                 <></>
             }
 
-            <div className={`h-full w-full z-20 lg:w-[28%] transition-all duration-500 ${menuInformacoes ? 'ml-[-100%]' : 'ml-[0%]'} lg:ml-0 items-center absolute lg:static flex flex-col bg-black lg:bg-black/55`}>
+            <div className={`h-[100dvh] w-full fixed inset-y-0 left-0 z-20 lg:w-[28%] transition-transform duration-500 ${menuInformacoes ? '-translate-x-full' : 'translate-x-0'} lg:ml-0 items-center absolute lg:static flex flex-col bg-black lg:bg-black/55`}>
                 <div className="h-[10%] lg:h-0 w-full lg:w-0 flex justify-end">
                     <input onClick={() => abreFecharMenuInformacoes()} className="text-7xl text-white text-end px-7" type="button" value="🡄" />
                 </div>
