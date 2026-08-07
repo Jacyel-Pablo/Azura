@@ -48,11 +48,11 @@ def csrftoken(request):
 
         return JsonResponse({"error": "Não foi possivel enviar o token de registro"})
 
-def criarUsuario(request):
-    f = Fernet(os.environ['SECRET_KEY'].encode()) # Cria uma instância do Fernet usando a chave secreta
-      
+def criarUsuario(request):      
     try:
         if request.method == 'POST':
+            f = Fernet(os.environ['SECRET_KEY'].encode()) # Cria uma instância do Fernet usando a chave secreta
+
             dados = loads(request.body)
             email = dados.get('email')
 

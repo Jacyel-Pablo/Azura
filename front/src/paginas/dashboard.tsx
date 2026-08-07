@@ -99,7 +99,7 @@ export default function Dashboard(props: Props)
                 <></>
             }
 
-            <div className={`h-full w-full z-20 lg:w-[28%] transition-all duration-500 ${menuInformacoes ? 'ml-[-100%]' : 'ml-[0%]'} lg:ml-0 items-center absolute lg:static flex flex-col bg-black lg:bg-black/55`}>
+            <div className={`h-full w-full z-20 lg:w-[28%] transition-all duration-500 ${menuInformacoes ? 'ml-[-100%]' : 'ml-[0%]'} lg:ml-0 items-center lg:static fixed lg:flex lg:flex-col bg-black lg:bg-black/55`}>
                 <div className="h-[10%] lg:h-0 w-full lg:w-0 flex justify-end">
                     <input onClick={() => abreFecharMenuInformacoes()} className="text-7xl text-white text-end px-7" type="button" value="🡄" />
                 </div>
@@ -108,9 +108,9 @@ export default function Dashboard(props: Props)
                 <IconePerfilUsuario/>
 
                 {/* Configurações */}
-                <input onClick={() => {setPagina("inicio"); abreFecharMenuInformacoes()}} className="mt-10 w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Inicio" />
-                <input onClick={() => {setPagina("historico"); abreFecharMenuInformacoes()}} className="mt-10 w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Historico" />
-                <input onClick={() => {setPagina("conta"); abreFecharMenuInformacoes()}} className="mt-10 w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Conta" />
+                <input onClick={() => {setPagina("inicio"); abreFecharMenuInformacoes()}} className="mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Inicio" />
+                <input onClick={() => {setPagina("historico"); abreFecharMenuInformacoes()}} className="mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Historico" />
+                <input onClick={() => {setPagina("conta"); abreFecharMenuInformacoes()}} className="mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Conta" />
             </div>
 
             <div className="h-full w-full lg:w-[72%]">
