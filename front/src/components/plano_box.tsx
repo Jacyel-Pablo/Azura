@@ -1,8 +1,20 @@
-export default function PlanoBox(props: any)
+interface Props {
+    plano: string,
+    backend: string,
+    csrftoken: string,
+    email: string,
+    senha: string,
+    confirmarSenha: string,
+    abaCartao(plano: string): void,
+}
+
+export default function PlanoBox(props: Props)
 {
+    const backend: string = props.backend
+
     function enviar(plano: string)
     {
-        fetch("http://localhost:8000/usuarios/criarusuario/", {
+        fetch(`${backend}/usuarios/criarusuario/`, {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -12,6 +24,7 @@ export default function PlanoBox(props: any)
             body: JSON.stringify({
                 email: props.email,
                 plano: plano,
+                token_card: "",
                 senha: props.senha,
                 confirmarSenha: props.confirmarSenha
             })
@@ -102,13 +115,13 @@ export default function PlanoBox(props: any)
                 }
 
                 {props.plano === "2" ?
-                    <p className="text-4xl text-center text-white mt-24">R$ 0,1</p>
+                    <p className="text-4xl text-center text-white mt-24">R$ 1,00</p>
                 :
                     <></>
                 }
 
                 {props.plano === "3" ?
-                    <p className="text-4xl text-center text-white mt-24">R$ 0,1</p>
+                    <p className="text-4xl text-center text-white mt-24">R$ 2,00</p>
                 :
                     <></>
                 }
@@ -126,7 +139,7 @@ export default function PlanoBox(props: any)
 
             {props.plano === "2" ? 
                 <div className="h-32 mt-14">
-                    <input onClick={() => enviar("Pleno")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 hover:bg-blue-400" type="button" value="Assinar"/>
+                    <input onClick={() => props.abaCartao("Pleno")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 hover:bg-blue-400" type="button" value="Assinar"/>
                 </div>
             :
                 <></>
@@ -134,7 +147,7 @@ export default function PlanoBox(props: any)
 
             {props.plano === "3" ? 
                 <div className="h-32 mt-14">
-                    <input onClick={() => enviar("Senior")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 hover:bg-blue-400" type="button" value="Assinar"/>
+                    <input onClick={() => props.abaCartao("Senior")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 hover:bg-blue-400" type="button" value="Assinar"/>
                 </div>
             :
                 <></>

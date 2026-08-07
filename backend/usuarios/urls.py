@@ -16,10 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from .views import criarUsuario, login, verificar_jwt
+from .views import criarUsuario, login, verificar_jwt, teste, apagarUsuario, pegarDataCriacaoConta, pegarPlanoAtualProximoPagamento
 
 urlpatterns = [
+    path('teste/', teste),
     path('criarusuario/', criarUsuario),
     path('login/', login),
-    path('verificar_jwt/', verificar_jwt)
+    path('verificar_jwt/', verificar_jwt),
+    path('apagar_usuario/', apagarUsuario),
+    path('data_criacao_conta/', pegarDataCriacaoConta),
+    path('plano_atual_proximo_pagamento/', pegarPlanoAtualProximoPagamento),
 ]

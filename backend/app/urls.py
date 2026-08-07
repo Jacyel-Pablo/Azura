@@ -23,5 +23,6 @@ urlpatterns = [
     path('admin/', admin.site.urls),
     path('usuarios/', include('usuarios.urls')),
     path('aulas/', include('aulas.urls')),
+    path('cursos/', include('cursos.urls')),
     path('csrftoken/', csrf_token),
 ]

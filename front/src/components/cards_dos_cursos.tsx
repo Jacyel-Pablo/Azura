@@ -1,13 +1,78 @@
-import Bannerjs from "../assets/baners dos cursos/Baner JS.png"
+interface Curso{
+    banner: string,
+    nome: string
+}
 
-export default function CardsDosCursos() {
+interface Props{
+    backend: string,
+    curso: Curso
+    videosCurso: () => void
+    setMostrarConfirmacao: () => void
+    definirConfigTelaApagar: (texto1: string, texto2: string, apagarAlgo: () => void) => void
+}
+
+export default function CardsDosCursos(props: Props) {
+    const backend = props.backend
+
+    function guardarDadosCurso()
+    {
+        localStorage.setItem("banner", props.curso.banner)
+        localStorage.setItem("curso", props.curso.nome)
+    }
+
+    function excluirCursoHistorico(elemento: any)
+    {
+        async function apagarCurso()
+        {
+            const jwt = await cookieStore.get("jwt")
+            const csrftoken =  await cookieStore.get("csrftoken")
+    
+            await fetch(`${backend}/cursos/apagar_curso/`, {
+                method: "DELETE",
+                headers: {
+                    "Content-Type": "application/json",
+                    'Authorization': `Bearer ${jwt?.value || ""}`,
+                    "X-CSRFToken": csrftoken?.value || ""
+                },
+                credentials: "include",
+                body: JSON.stringify({
+                    nomeCurso: props.curso.nome
+                })
+    
+            }).then(res => res.json()).then(res => {
+                if (res.valor === true) {
+
+                    // Remove div principal
+                    elemento.target.parentElement.className = "h-0 w-0 mb-0"
+
+                    // Remove o texto do nome do curso
+                    elemento.target.parentNode.children[1].children[0].className = "text-[0px] ml-0"
+
+                    // Remove o X de apagar o curso do historico
+                    elemento.target.className = "mt-0 ml-0 border-0 text-[0px]"
+                    
+                } else {
+                    alert(res.error)
+                }
+            })
+        }
+
+        props.definirConfigTelaApagar("Tem certeza que deseja remover esse curso do historico?", "Essa ação é irreversível e resultará na perda de todos os seus dados relacionados ao curso", apagarCurso)
+
+        props.setMostrarConfirmacao()
+    }
+
     return (
-        <div className="h-32 lg:h-64 mb-9 border-2 flex items-center rounded-3xl">
+        <div id="principal" onClick={() => { guardarDadosCurso(); props.videosCurso()}} className="h-32 lg:h-64 mb-9 border-2 flex rounded-3xl">
             <div className="h-full w-[50%] lg:w-[30%] flex items-center justify-center">
-                <img className="w-[95%]" src={Bannerjs} alt="Banner do curso de JavaScript"/>
+                <img className="h-[80%] ml-4" src={props.curso.banner} alt="Banner do curso de JavaScript"/>
             </div>
 
-            <p className="text-2xl lg:text-6xl text-white ml-10">Curso de JavaScript</p>
+            <div className="h-full w-[60%] flex items-center">
+                <p className="text-2xl lg:text-6xl text-white ml-10 break-normal">{props.curso.nome}</p>
+            </div>
+
+            <input onClick={e => { e.stopPropagation(); excluirCursoHistorico(e)}} className="h-10 w-20 mt-3 ml-5 border-2 border-black rounded-4xl text-3xl text-white bg-red-600 hover:bg-red-800" type="button" value="X" />
         </div>
     )
 }

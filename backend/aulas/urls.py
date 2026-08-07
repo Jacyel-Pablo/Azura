@@ -16,7 +16,8 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from .views import csrf_token
+from .views import aula_video
 
 urlpatterns = [
+    path("aula_video/", aula_video),
 ]

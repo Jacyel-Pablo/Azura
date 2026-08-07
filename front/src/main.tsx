@@ -7,42 +7,49 @@ import Index from './paginas/index.tsx'
 import Cadastro from './paginas/cadastro.tsx'
 import Dashboard from './paginas/dashboard.tsx'
 
-const backend: string = "http://localhost:8000"
-
-const pagProtect: any = {
-  "/dashboard": <Dashboard/>
-}
+// const backend: string = "http://localhost:8000"
+const backend: string = "https://azurabackend-1-0.onrender.com"
 
 function VerificarPag()
 {
+  const pagProtect: any = {
+    "/dashboard": <Dashboard backend={backend} main={main}/>
+  }
   // Criar um useState para mostra a pagina atual
   const [ pag, setPag ] = useState(<p>Carregando...</p>)
 
-  useEffect(() => {
-    async function main()
-    {
-      const token = await cookieStore.get("jwt")
+  async function main()
+  {
+    const token = await cookieStore.get("jwt")
 
-      await fetch(`${backend}/usuarios/verificar_jwt/`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          "jwt": token?.value
-        })
-
-      }).then(res => res.json()).then(res => {
-        if (res.result != undefined) {
-          setPag(pagProtect[location.pathname])
-
-        } else {
-          location.href = "/"
-        }
+    await fetch(`${backend}/usuarios/verificar_jwt/`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        "jwt": token?.value
       })
-    }
 
-    main()
+    }).then(res => res.json()).then(res => {
+      if (res.result != undefined) {
+        setPag(pagProtect[location.pathname])
+
+      } else {
+        location.href = "/"
+      }
+    })
+  }
+
+  let flagMain = true
+
+  useEffect(() => {
+    if ( flagMain ) {
+      main()
+
+      flagMain = false
+    }
+    
   }, [])
 
   return pag

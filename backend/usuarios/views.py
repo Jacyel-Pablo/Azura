@@ -6,7 +6,8 @@ from django.http import JsonResponse
 from cryptography.fernet import Fernet
 from django.views.decorators.csrf import csrf_exempt
 import hashlib
-from .models import Usuario
+import requests
+from .models import AZURAUsuario
 import jwt
 from datetime import datetime, timedelta, timezone
 
@@ -14,7 +15,20 @@ from datetime import datetime, timedelta, timezone
 
 load_dotenv() # Carrega as variáveis de ambiente do arquivo .env
 
-f = Fernet(os.environ['SECRET_KEY'].encode()) # Cria uma instância do Fernet usando a chave secreta
+anoNumerico = {
+    "01": "Janeiro",
+    "02": "Fevereiro",
+    "03": "Março",
+    "04": "Abril",
+    "05": "Maio",
+    "06": "Junho",
+    "07": "Julho",
+    "08": "Agosto",
+    "09": "Setembro",
+    "10": "Outubro",
+    "11": "Novembro",
+    "12": "Dezembro"
+}
 
 def removerBytes(texto):
     texto = str(texto)
@@ -23,7 +37,23 @@ def removerBytes(texto):
 
     return texto_decodificado
 
-def criarUsuario(request):  
+@csrf_exempt
+def teste(request):
+    try:
+        dados = loads(request.body)
+
+        print(dados)
+
+        return JsonResponse({"validate": True})
+
+    except:
+        print("ocorreu um erro")
+
+        return JsonResponse({"validate": False})
+
+def criarUsuario(request):
+    f = Fernet(os.environ['SECRET_KEY'].encode()) # Cria uma instância do Fernet usando a chave secreta
+      
     try:
         if request.method == 'POST':
             dados = loads(request.body)
@@ -32,6 +62,8 @@ def criarUsuario(request):
             email_hash = hashlib.sha256(email.encode()).hexdigest() # Gerar o hash do email
 
             plano = dados.get('plano')
+
+            token_card = dados.get("token_card")
 
             senha = dados.get('senha')
 
@@ -49,19 +81,62 @@ def criarUsuario(request):
                 return JsonResponse({'error': 'Email e senha devem ter pelo menos 5 caracteres'}, status=400)
             
             else:
-                email = f.encrypt(email.encode()) # Criptografar o email
-                email = removerBytes(email)
-
                 senha = hashlib.sha256(senha.encode()).hexdigest() # Gerar o hash da senha
                 senha = removerBytes(senha)
 
                 plano_atual = f.encrypt(plano.encode()) # Criptografar o plano atual
                 plano_atual = removerBytes(plano_atual)
+            
+                if (plano != "Junior"):
+                    headers = {
+                        "Content-Type": "application/json",
+                        "Authorization": f"Bearer {os.environ["PIRVATE_KEY_MERCADO_PAGO"]}",
+                        # "X-Idempotency-Key": str(uuid.uuid4())
+                    }
 
-                usuario = Usuario.objects.create(email=email, email_hash=email_hash, senha=senha, saldo_atual=0.0, plano_atual=plano_atual, data_proximo_pagamento=None)
+                    planos_id = {
+                        "Pleno": os.environ["PLANO_PLENO"],
+                        "Senior": os.environ["PLANO_SENIOR"]
+                    }
+
+                    json_req = {
+                        "preapproval_plan_id": planos_id[plano],
+                        "reason": "Plano da assinatura",
+                        "payer_email": email,
+                        "card_token_id": token_card,
+                        "auto_recurring": {
+                            "frequency": 1,
+                            "frequency_type": "months",
+                            "transaction_amount": 1,
+                            "currency_id": "BRL"
+                        },
+                        "back_url": "https://www.mercadopago.com.ar",
+                        "status": "authorized"
+                    }
+
+                    res = requests.post("https://api.mercadopago.com/preapproval", headers=headers, json=json_req)
+
+                    email = f.encrypt(email.encode()) # Criptografar o email
+                    email = removerBytes(email)
+
+                    id_assinatura = f.encrypt(res.json()["id"].encode())
+                    id_assinatura = removerBytes(id_assinatura)
+
+                    usuario = AZURAUsuario.objects.create(email=email, email_hash=email_hash, id_assinatura=id_assinatura, senha=senha, plano_atual=plano_atual, data_proximo_pagamento=res.json()["next_payment_date"].split("T")[0])
+                    
+                    jwt_login = jwt.encode({'id': str(usuario.id), "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=1)}, os.environ['SECRET_KEY_JWT'], algorithm='HS256')
+                        
+                    return JsonResponse({'result': 'Usuário criado com sucesso', 'jwt': jwt_login}, status=200)
+
+                # Aqui e enviado caso o plano gratuito for selecionado pelo usuário
+
+                email = f.encrypt(email.encode()) # Criptografar o email
+                email = removerBytes(email)
+
+                usuario = AZURAUsuario.objects.create(email=email, email_hash=email_hash, id_assinatura="", senha=senha, plano_atual=plano_atual, data_proximo_pagamento=None)
 
                 jwt_login = jwt.encode({'id': str(usuario.id), "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=1)}, os.environ['SECRET_KEY_JWT'], algorithm='HS256')
-
+                    
                 return JsonResponse({'result': 'Usuário criado com sucesso', 'jwt': jwt_login}, status=200)
 
         else:
@@ -83,11 +158,11 @@ def verificar_jwt(request):
                 token = jwt.decode(jwt_atual, os.environ['SECRET_KEY_JWT'], algorithms=["HS256"])
 
                 try:
-                    Usuario.objects.get(id=token["id"])
+                    AZURAUsuario.objects.get(id=token["id"])
 
                     return JsonResponse({'result': True}, status=200)
 
-                except Usuario.DoesNotExist:
+                except AZURAUsuario.DoesNotExist:
                     return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})
 
             except jwt.ExpiredSignatureError:
@@ -114,7 +189,7 @@ def login(request):
             senha_hash = removerBytes(senha_hash)
 
             try:
-                usuario = Usuario.objects.get(email_hash=email_hash)
+                usuario = AZURAUsuario.objects.get(email_hash=email_hash)
 
                 if usuario.senha == senha_hash:
                     jwt_login = jwt.encode({'id': str(usuario.id), "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=1)}, os.environ['SECRET_KEY_JWT'], algorithm='HS256')
@@ -124,7 +199,7 @@ def login(request):
                 else:
                     return JsonResponse({'error': 'Senha incorreta'}, status=400)
 
-            except Usuario.DoesNotExist:
+            except AZURAUsuario.DoesNotExist:
                 return JsonResponse({'error': 'Usuário não encontrado'}, status=404)
 
         else:
@@ -133,3 +208,87 @@ def login(request):
     except Exception as e:
         print(e)
         return JsonResponse({"error": "Ocorreu um erro ao realizar o login."})
+
+def apagarUsuario(request):
+    try:
+        if request.method == 'POST':
+            jwt_atual = request.headers.get("Authorization").split(" ")[1]
+
+            token = jwt.decode(jwt_atual, os.environ['SECRET_KEY_JWT'], algorithms=["HS256"])
+
+            try:
+                AZURAUsuario.objects.get(id=token["id"]).delete()
+
+                return JsonResponse({'valor': "Usuário deletado"}, status=200)
+
+            except AZURAUsuario.DoesNotExist:
+                return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})
+
+        else:
+            return JsonResponse({'error': 'Método não permitido'}, status=405)
+
+    except Exception as e:
+        print(e)
+        return JsonResponse({"error": "Ocorreu um erro ao tentar apagar um usuário."})
+
+def pegarDataCriacaoConta(request):
+    try:
+        if request.method == 'GET':
+            jwt_atual = request.headers.get("Authorization").split(" ")[1]
+
+            token = jwt.decode(jwt_atual, os.environ['SECRET_KEY_JWT'], algorithms=["HS256"])
+
+            try:
+                usuario = AZURAUsuario.objects.get(id=token["id"])
+
+                data_criacao_conta = f"Conta criada em: {usuario.data_criacao_conta.strftime('%d')} de {anoNumerico[usuario.data_criacao_conta.strftime('%m')]} de {usuario.data_criacao_conta.strftime('%Y')}"
+
+                return JsonResponse({'data_criacao_conta': data_criacao_conta}, status=200)
+
+            except AZURAUsuario.DoesNotExist:
+                return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})
+
+        else:
+            return JsonResponse({'error': 'Método não permitido'}, status=405)
+
+    except Exception as e:
+        print(e)
+        return JsonResponse({"error": "Ocorreu um erro ao tentar pegar a data de criação da conta."})
+
+def pegarPlanoAtualProximoPagamento(request):
+    f = Fernet(os.environ['SECRET_KEY'].encode()) # Cria uma instância do Fernet usando a chave secreta
+
+    try:
+        if request.method == 'GET':
+            jwt_atual = request.headers.get("Authorization").split(" ")[1]
+
+            token = jwt.decode(jwt_atual, os.environ['SECRET_KEY_JWT'], algorithms=["HS256"])
+
+            try:
+                usuario = AZURAUsuario.objects.get(id=token["id"])
+
+                plano_atual = f.decrypt(usuario.plano_atual.encode()).decode()
+                data_proximo_pagamento = usuario.data_proximo_pagamento
+
+                dados = {
+                    "plano_atual": plano_atual,
+                }
+
+                if (plano_atual == "Junior"):
+                    dados["data_proximo_pagamento"] = "Plano gratuito, sem data de pagamento"
+
+                else:
+                    dados["data_proximo_pagamento"] = f"Próximo pagamento em: {data_proximo_pagamento.strftime('%d')} de {anoNumerico[data_proximo_pagamento.strftime('%m')]} de {data_proximo_pagamento.strftime('%Y')}"
+
+                return JsonResponse({'valor': dados}, status=200)
+
+            except AZURAUsuario.DoesNotExist:
+                return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})
+
+        else:
+            return JsonResponse({'error': 'Método não permitido'}, status=405)
+
+    except Exception as e:
+        print(e)
+        return JsonResponse({"error": "Ocorreu um erro ao tentar pegar o plano atual e a data do próximo pagamento."})
+    

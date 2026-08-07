@@ -28,8 +28,7 @@ SECRET_KEY = 'django-insecure-j*80fxt-tsk39q@0$+x)7t^^xb++l)wou=75*x65f4*)=nui%)
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
-
+ALLOWED_HOSTS = ["*"]
 
 # Application definition
 
@@ -134,13 +133,15 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 CORS_ALLOWED_ORIGINS = [
-    "http://localhost:5173",
+    # "http://localhost:5173",
+    "https://azura-sepia.vercel.app"
 ]
 
 CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = [
-    "http://localhost:5173",
+    # "http://localhost:5173",
+    "https://azura-sepia.vercel.app"
 ]
 
 CSRF_COOKIE_SECURE = True

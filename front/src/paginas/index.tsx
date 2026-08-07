@@ -61,6 +61,7 @@ export default function Index(props: Props)
         async function getCookie() {
             fetch(`${backend}/csrftoken/`).then(res => res.json()).then(async res => {
                 cookieStore.set("csrftoken", res.csrfToken)
+
                 setCsrftoken(res.csrfToken)
 
             })
