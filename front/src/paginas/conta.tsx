@@ -5,6 +5,7 @@ interface Props{
     main: () => void
     definirConfigTelaApagar: (texto1: string, texto2: string, apagarAlgo: () => void) => void,
     backend: string
+    abrirAbaPlano: () => void
 }
 
 export default function Conta(props: Props) {
@@ -44,6 +45,15 @@ export default function Conta(props: Props) {
                 alert(res.error)
             }
         })
+    }
+
+    async function sairConta() {
+        await cookieStore.delete("csrftoken")
+        await cookieStore.delete("jwt")
+
+        localStorage.clear()
+
+        location.href = "/"
     }
 
     let flagMain = true
@@ -113,7 +123,8 @@ export default function Conta(props: Props) {
     }, [])
 
     return (
-        <div className="h-[91%] w-full">
+        <div className="h-[91dvh] lg:h-dvh w-full overflow-x-hidden overflow-y-auto">
+            
             <h1 className="text-6xl lg:text-8xl font-bold text-center py-12 text-white">Minha Conta</h1>
 
             <div className="h-[35%] lg:h-[45%] xl:h-[55%] w-[90%] lg:w-[60%] ml-[5%] lg:ml-[20%] rounded-3xl border-[3px] bg-white">
@@ -121,10 +132,16 @@ export default function Conta(props: Props) {
                 <p className="text-3xl lg:text-4xl xl:text-5xl text-black px-5 lg:px-12">{informacoesPlano?.data_proximo_pagamento || "Não disponível"}</p>
             </div>
 
-            <p className="text-4xl text-white py-5 lg:py-5 xl:py-10 px-[5%]">{dataCriacaoConta}</p>
+            <p className="text-4xl text-white py-5 lg:py-5 xl:py-6 px-[5%]">{dataCriacaoConta}</p>
         
+            <input onClick={() => props.abrirAbaPlano()} className="text-4xl underline text-white active:text-gray-300 hover:text-gray-300 py-5 lg:py-5 xl:py-6 px-[5%]" type="button" value="Alterar Plano" />
+
+            <div className="w-full flex justify-center mb-5">
+                <input onClick={() => sairConta()} className="h-20 lg:h-14 xl:h-20 w-[90%] lg:w-[30%] bg-blue-300 hover:bg-blue-400 border-2 border-white rounded-2xl text-5xl lg:text-3xl xl:text-5xl" type="button" value="Sair" />
+            </div>
+
             <div className="w-full flex justify-center">
-                <input onClick={() => excluirConta()} className="h-20 lg:h-14 xl:h-20 w-[90%] lg:w-[30%] bg-blue-300 hover:bg-blue-400 border-2 border-white rounded-2xl text-5xl lg:text-3xl xl:text-5xl" type="button" value="Excluir conta" />
+                <input onClick={() => excluirConta()} className="h-20 lg:h-14 xl:h-20 w-[90%] lg:w-[30%] mb-5 inline border-black text-black bg-red-600 active:hover:bg-red-800 hover:bg-red-800 border-2 rounded-2xl text-5xl lg:text-3xl xl:text-5xl" type="button" value="Excluir conta" />
             </div>
         </div>
     );

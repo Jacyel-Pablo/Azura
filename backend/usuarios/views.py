@@ -48,6 +48,26 @@ def csrftoken(request):
 
         return JsonResponse({"error": "Não foi possivel enviar o token de registro"})
 
+def planoUsuario(request):
+    try:
+        if request.method != "GET":
+            return JsonResponse({'error': 'Método não permitido'}, status=405)
+
+        f = Fernet(os.environ['SECRET_KEY'].encode()) # Cria uma instância do Fernet usando a chave secreta
+
+        jwt_atual = request.headers.get("Authorization").split(" ")[1]
+
+        token = jwt.decode(jwt_atual, os.environ['SECRET_KEY_JWT'], algorithms=["HS256"])
+
+        usuario = AZURAUsuario.objects.get(id=token["id"])
+
+        return JsonResponse({"valor": f.decrypt(usuario.plano_atual.encode()).decode()})
+
+    except Exception as e:
+        print(f"ocorreu um erro {e}")
+
+        return JsonResponse({"error": "Não foi possivel pegar o plano atual"})
+
 def criarUsuario(request):      
     try:
         if request.method == 'POST':

@@ -162,9 +162,9 @@ export default function Cadastro(props: Props)
 
             {tela === "Planos" ?
                 <div className="h-screen w-screen bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex flex-col lg:flex-row overflow-y-auto">
-                    <PlanoBox abaCartao={abaCartao} backend={backend} plano="1" email={dados.email} senha={dados.senha} confirmarSenha={dados.confirmarSenha} csrftoken={cookie}/>
-                    <PlanoBox abaCartao={abaCartao} backend={backend} plano="2" email={dados.email} senha={dados.senha} confirmarSenha={dados.confirmarSenha} csrftoken={cookie}/>
-                    <PlanoBox abaCartao={abaCartao} backend={backend} plano="3" email={dados.email} senha={dados.senha} confirmarSenha={dados.confirmarSenha} csrftoken={cookie}/>
+                    <PlanoBox abaCartao={abaCartao} backend={backend} plano="1" email={dados.email} senha={dados.senha} confirmarSenha={dados.confirmarSenha} csrftoken={cookie} alterarPlano={false}/>
+                    <PlanoBox abaCartao={abaCartao} backend={backend} plano="2" email={dados.email} senha={dados.senha} confirmarSenha={dados.confirmarSenha} csrftoken={cookie} alterarPlano={false}/>
+                    <PlanoBox abaCartao={abaCartao} backend={backend} plano="3" email={dados.email} senha={dados.senha} confirmarSenha={dados.confirmarSenha} csrftoken={cookie} alterarPlano={false}/>
                 </div>
             :
                 <></>

@@ -1,3 +1,6 @@
+import { useState } from "react"
+import Alerta from "../paginas/alerta"
+
 interface Props {
     plano: string,
     backend: string,
@@ -6,6 +9,7 @@ interface Props {
     senha: string,
     confirmarSenha: string,
     abaCartao(plano: string): void,
+    alterarPlano: boolean
 }
 
 export default function PlanoBox(props: Props)
@@ -40,8 +44,28 @@ export default function PlanoBox(props: Props)
         })
     }
 
+    const [ abrirAlerta, setAbrirAlerta ] = useState<boolean>(false)
+
+    function abrirFecharAlerta()
+    {
+        if (abrirAlerta) {
+            setAbrirAlerta(false)
+
+        } else {
+            setAbrirAlerta(true)
+        }
+    }
+
     return (
-        <div className="h-[90%] w-[90%] lg:w-[28.3333%] mt-12 ml-[5%] lg:ml-[4%] border-4 border-white rounded-4xl">
+        <div className={`h-[90%] w-[90%] lg:w-[28.3333%] mb-8 lg:mb-0 ${props.alterarPlano ? "mt-3" : "mt-12"} lg:mb-20 ml-[5%] lg:ml-[4%] border-4 border-white rounded-4xl`}>
+
+            {abrirAlerta ? 
+                <Alerta texto="Ação indisponivel no momento" fechar={() => abrirFecharAlerta()}/>
+            
+            :
+                <></>
+            }
+
             <div className="h-[25%] border-b-4 border-white items-center justify-center flex">
                 {/* Titulo dos planos */}
 
@@ -131,7 +155,12 @@ export default function PlanoBox(props: Props)
 
             {props.plano === "1" ? 
                 <div className="h-32 mt-14">
-                    <input onClick={() => enviar("Junior")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 hover:bg-blue-400" type="button" value="Assinar"/>
+                    {props.alterarPlano ? 
+                        <input onClick={() => abrirFecharAlerta()} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 active:bg-blue-400 hover:bg-blue-400" type="button" value="Assinar"/>
+
+                    :
+                        <input onClick={() => enviar("Junior")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 active:bg-blue-400 hover:bg-blue-400" type="button" value="Assinar"/>
+                    }
                 </div>
             :
                 <></>
@@ -139,7 +168,13 @@ export default function PlanoBox(props: Props)
 
             {props.plano === "2" ? 
                 <div className="h-32 mt-14">
-                    <input onClick={() => props.abaCartao("Pleno")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 hover:bg-blue-400" type="button" value="Assinar"/>
+                    {props.alterarPlano ? 
+                        <input onClick={() => abrirFecharAlerta()} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 active:bg-blue-400 hover:bg-blue-400" type="button" value="Assinar"/>
+                    
+                    :
+                        <input onClick={() => abrirFecharAlerta()} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 active:bg-blue-400 hover:bg-blue-400" type="button" value="Assinar"/>
+                        // <input onClick={() => props.abaCartao("Pleno")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 active:bg-blue-400 hover:bg-blue-400" type="button" value="Assinar"/>
+                    }
                 </div>
             :
                 <></>
@@ -147,7 +182,13 @@ export default function PlanoBox(props: Props)
 
             {props.plano === "3" ? 
                 <div className="h-32 mt-14">
-                    <input onClick={() => props.abaCartao("Senior")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 hover:bg-blue-400" type="button" value="Assinar"/>
+                    {props.alterarPlano ? 
+                        <input onClick={() => abrirFecharAlerta()} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 active:bg-blue-400 hover:bg-blue-400" type="button" value="Assinar"/>
+                    
+                    :
+                        <input onClick={() => abrirFecharAlerta()} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 active:bg-blue-400 hover:bg-blue-400" type="button" value="Assinar"/>
+                        // <input onClick={() => props.abaCartao("Senior")} className="h-[40%] lg:h-[70%] w-[60%] lg:w-[80%] text-4xl text-center text-white ml-[20%] lg:ml-[10%] block border-4 border-white rounded-3xl bg-blue-300 active:bg-blue-400 hover:bg-blue-400" type="button" value="Assinar"/>
+                    }
                 </div>
             :
                 <></>

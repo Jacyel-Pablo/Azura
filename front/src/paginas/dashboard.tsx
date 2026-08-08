@@ -1,9 +1,10 @@
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import IconePerfilUsuario from "../components/icone_perfil_usuario"
 import ListaCursos from "./lista_cursos"
 import Historico from "./historico"
 import Conta from "./conta"
 import VideosDoCurso from "./videos_do_curso"
+import PlanoBox from "../components/plano_box"
 
 interface Props{
     backend: string,
@@ -72,8 +73,101 @@ export default function Dashboard(props: Props)
         })
     }
 
+    const [ alterarPlano, setAlterarPlano ] = useState<boolean>(false)
+
+    // Abrir a aba de planos
+
+    function abrirAbaPlano()
+    {
+        if (alterarPlano === true) {
+            setAlterarPlano(false)
+
+        } else {
+            setAlterarPlano(true)
+
+        }
+    }
+
+    const [ cookie, setCookie ] = useState<string>()
+
+    // Pegar o Plano atual se for para atualizar o plano
+    const [ planoAtual, setPlanoAtual ] = useState<string>()
+
+    let flagMain = true
+    
+    useEffect(() => {
+        if ( flagMain ) {
+            flagMain = false
+
+            pegarCsrfToken()
+            planoUsuario()
+        }
+
+        async function pegarCsrfToken() {
+            const csrftoken1 = await cookieStore.get("csrftoken")
+
+            setCookie(csrftoken1?.value)
+        }
+
+        async function planoUsuario()
+        {
+            const jwt = await cookieStore.get("jwt")
+
+            await fetch(`${backend}/usuarios/plano_usuario`, {
+                method: "GET",
+                headers: {
+                    'Authorization': `Bearer ${jwt?.value}`,
+                    'Content-Type': 'application/json'
+                },
+                credentials: "include"
+
+            }).then(res => res.json()).then(res => {
+                if (res.valor) {
+                    setPlanoAtual(res.valor)                    
+
+                } else {
+                    alert(res.error)
+                }
+            })
+        }
+    }, [])
+
     return (
         <div className="relative h-[100dvh] w-full bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex">
+            {/* Abrir a parte de planos na aba conta */}
+            {alterarPlano ? 
+                <div className="bg-linear-to-r/srgb from-indigo-500 to-teal-400 fixed z-30">
+                    <div className="h-10 w-screen flex justify-end">
+                        <input onClick={() => abrirAbaPlano()} className="h-10 w-20 mt-1.5 mr-5 xl:mt-4 lg:mr-16 border-2 border-black rounded-4xl text-3xl text-white bg-red-600 active:hover:bg-red-800 hover:bg-red-800" type="button" value="X" />
+
+                    </div>
+
+                    <p className="text-3xl text-white text-center">Plano Atual: {planoAtual}</p>
+                    
+                    <div className="h-screen w-screen flex flex-col lg:flex-row lg:items-center lg:justify-center overflow-y-auto lg:overflow-y-hidden">
+                        {planoAtual === "Junior" ?
+                            <></>
+                        :
+                            <PlanoBox abaCartao={() => ("")} backend={backend} plano="1" email="" senha="" confirmarSenha={""} csrftoken={cookie || ""} alterarPlano={true}/>
+                        }
+                        {planoAtual === "Pleno" ?
+                            <></>
+                        :
+                            <PlanoBox abaCartao={() => ("")} backend={backend} plano="2" email="" senha="" confirmarSenha={""} csrftoken={cookie || ""} alterarPlano={true}/>
+                        }
+                        {planoAtual === "Senior" ?
+                            <></>
+                        :
+                            <PlanoBox abaCartao={() => ("")} backend={backend} plano="3" email="" senha="" confirmarSenha={""} csrftoken={cookie || ""} alterarPlano={true}/>
+                        }
+                        <div className="mb-28">
+
+                        </div>
+                    </div>
+                </div>
+            :
+                <></>
+            }
 
             {/* Janela de confirma apagar a conta */}
             {mostrarConfirmacao ? 
@@ -113,7 +207,7 @@ export default function Dashboard(props: Props)
                 <input onClick={() => {setPagina("conta"); abreFecharMenuInformacoes()}} className="mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Conta" />
             </div>
 
-            <div className="h-full w-full lg:w-[72%]">
+            <div className="h-full w-full lg:w-[72%] overflow-y-auto overflow-x-hidden">
                 {/* Menu hamburguer para mobile */}
                 <div onClick={() => abreFecharMenuInformacoes()} className="h-[9%] lg:h-0 w-full overflow-hidden">
                     <div className="h-12 w-12 ml-5">
@@ -125,7 +219,7 @@ export default function Dashboard(props: Props)
 
                 {pagina === "inicio" && <ListaCursos backend={backend} main={() => props.main()} videosCurso={() => videosCurso()} />}
                 {pagina === "historico" && <Historico backend={props.backend} main={() => props.main()} videosCurso={() => videosCurso()} setMostrarConfirmacao={() => confirmarApagarConta()} definirConfigTelaApagar={definirConfigTelaApagar}/>}
-                {pagina === "conta" && <Conta backend={backend} main={() => props.main()} setMostrarConfirmacao={() => confirmarApagarConta()} definirConfigTelaApagar={definirConfigTelaApagar} />}
+                {pagina === "conta" && <Conta backend={backend} main={() => props.main()} setMostrarConfirmacao={() => confirmarApagarConta()} definirConfigTelaApagar={definirConfigTelaApagar} abrirAbaPlano={() => abrirAbaPlano()}/>}
                 {pagina === "videosDoCurso" && <VideosDoCurso backend={backend} main={() => props.main()}/>}
             </div>
         </div>

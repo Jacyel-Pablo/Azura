@@ -26,7 +26,7 @@ load_dotenv()
 SECRET_KEY = 'django-insecure-j*80fxt-tsk39q@0$+x)7t^^xb++l)wou=75*x65f4*)=nui%)'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ["*"]
 
