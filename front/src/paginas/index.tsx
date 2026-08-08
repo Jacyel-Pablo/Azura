@@ -75,7 +75,7 @@ export default function Index(props: Props)
     }, [])
 
     return (
-        <div className="h-[100vh] w-[100vw] bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex items-center justify-center">
+        <div className="h-[100dvh] w-[100dvw] bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex items-center justify-center">
             <div className="h-[90%] w-full lg:w-[50%] overflow-y-auto border-4 border-white rounded-4xl flex flex-col justify-center">
                 <h1 className="text-8xl text-white text-center">Login</h1>
 
@@ -87,7 +87,7 @@ export default function Index(props: Props)
 
                 <p className="text-white text-2xl mt-3 ml-[5%]">Não tem uma conta ? <a className="text-blue-950 text-2xl" href="/cadastro"> Crie uma:</a></p>
 
-                <input onClick={() => enviarDados()} className="h-16 w-[36%] lg:w-[15%] bg-blue-300 hover:bg-blue-400 border-2 border-white rounded-2xl mt-6 ml-[59%] lg:ml-[80%] text-3xl" type="button" value="Enviar" />
+                <input onClick={() => enviarDados()} className="h-16 w-[36%] lg:w-[15%] bg-blue-300 active:bg-blue-400 hover:bg-blue-400 border-2 border-white rounded-2xl mt-6 ml-[59%] lg:ml-[80%] text-3xl" type="button" value="Enviar" />
             </div>
         </div>
     )

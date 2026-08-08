@@ -140,7 +140,7 @@ export default function Cadastro(props: Props)
     }, [])
 
     return (
-        <div className="h-screen w-screen bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex items-center justify-center">
+        <div className="h-[100dvh] w-[100dvw] bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex items-center justify-center">
             {tela === "cadastro" ?
                 <div className="h-[90%] w-full lg:w-[50%] overflow-y-auto border-4 border-white rounded-4xl flex flex-col justify-center">
                     <h1 className="text-5xl text-white text-center">Cadastra-se</h1>

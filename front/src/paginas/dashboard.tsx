@@ -99,9 +99,9 @@ export default function Dashboard(props: Props)
                 <></>
             }
 
-            <div className={`h-[100dvh] w-full fixed inset-y-0 left-0 z-20 lg:w-[28%] transition-transform duration-500 ${menuInformacoes ? '-translate-x-full' : 'translate-x-0'} lg:ml-0 items-center absolute lg:static flex flex-col bg-black lg:bg-black/55`}>
+            <div className={`h-[100dvh] w-full fixed inset-y-0 left-0 z-20 lg:w-[28%] transition-all duration-500 ${menuInformacoes ? 'ml-[-100%]' : 'ml-[0%]'} lg:ml-0 items-center absolute lg:static flex flex-col bg-black lg:bg-black/55`}>
                 <div className="h-[10%] lg:h-0 w-full lg:w-0 flex justify-end">
-                    <input onClick={() => abreFecharMenuInformacoes()} className="text-7xl text-white text-end px-7" type="button" value="🡄" />
+                    <input onClick={() => abreFecharMenuInformacoes()} className="text-6xl mt-2 text-white text-end px-7 rotate-180" type="button" value="⮕" />
                 </div>
                 
                 {/* Icone de perfil do usuário */}
