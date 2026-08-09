@@ -6,6 +6,7 @@ import './index.css'
 import Index from './paginas/index.tsx'
 import Cadastro from './paginas/cadastro.tsx'
 import Dashboard from './paginas/dashboard.tsx'
+import AtivarUsuario from './paginas/ativarUsuario.tsx'
 
 // const backend: string = "http://127.0.0.1:8000"
 const backend: string = "https://azurabackend-1-0.onrender.com"
@@ -64,6 +65,10 @@ const rotas = createBrowserRouter(
     {
       path: "/cadastro",
       element: <Cadastro backend={backend}/>
+    },
+    {
+      path: "/ativar",
+      element: <AtivarUsuario backend={backend}/>
     },
     {
       path: "/dashboard",

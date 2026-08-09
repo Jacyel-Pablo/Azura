@@ -1,4 +1,5 @@
 import { useEffect, useState, useRef } from "react"
+import Alerta from "./alerta"
 
 interface Props{
     backend: string
@@ -20,6 +21,19 @@ export default function VideosDoCurso(props: Props)
     const [ videos, setVideos ] = useState<Video[]>([])
 
     const videoRef = useRef(false)
+
+    const [ textoAlerta, setTextoAlerta ] = useState<string>("")
+    const [ abrirAlerta, setAbrirAlerta ] = useState<boolean>(false)
+
+    function abrirFecharAlerta()
+    {
+        if (abrirAlerta) {
+            setAbrirAlerta(false)
+
+        } else {
+            setAbrirAlerta(true)
+        }
+    }
 
     let flagMain = true
 
@@ -48,7 +62,8 @@ export default function VideosDoCurso(props: Props)
 
                 }).then(res => res.json()).then(async res => {
                     if (res.error != undefined) {
-                        alert(res.error)
+                        setTextoAlerta(res.error)
+                        abrirFecharAlerta()
 
                     } else {
                         setVideos(res.videos)
@@ -72,7 +87,8 @@ export default function VideosDoCurso(props: Props)
                     })
                 }).then(res => res.json()).then(res => {
                     if (res.valor != true) {
-                        alert(res.error)
+                        setTextoAlerta(res.error)
+                        abrirFecharAlerta()
                     }
                 })
             }
@@ -83,6 +99,13 @@ export default function VideosDoCurso(props: Props)
 
     return (
         <div className="h-[91%] w-full flex overflow-auto flex-col lg:flex-row">
+
+            {abrirAlerta ?
+                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={false}/>
+            :
+                <></>
+            }
+
             <div className="h-36 lg:block flex justify-center lg:h-full w-full lg:w-[40%] overflow-hidden">
                 <img className="w-[50%] lg:w-[95%] ml-0 lg:ml-[5%] mt-2 lg:mt-8" src={banner || ""} alt="Baner do curso de JavaScript" />
             </div>

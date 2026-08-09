@@ -1,3 +1,6 @@
+import { useState } from "react"
+import Alerta from "../paginas/alerta"
+
 interface Curso{
     banner: string,
     nome: string
@@ -18,6 +21,19 @@ export default function CardsDosCursos(props: Props) {
     {
         localStorage.setItem("banner", props.curso.banner)
         localStorage.setItem("curso", props.curso.nome)
+    }
+
+    const [ textoAlerta, setTextoAlerta ] = useState<string>("")
+    const [ abrirAlerta, setAbrirAlerta ] = useState<boolean>(false)
+
+    function abrirFecharAlerta()
+    {
+        if (abrirAlerta) {
+            setAbrirAlerta(false)
+
+        } else {
+            setAbrirAlerta(true)
+        }
     }
 
     function excluirCursoHistorico(elemento: any)
@@ -52,7 +68,8 @@ export default function CardsDosCursos(props: Props) {
                     elemento.target.className = "mt-0 ml-0 border-0 text-[0px]"
                     
                 } else {
-                    alert(res.error)
+                    setTextoAlerta(res.error)
+                    abrirFecharAlerta()
                 }
             })
         }
@@ -64,6 +81,13 @@ export default function CardsDosCursos(props: Props) {
 
     return (
         <div id="principal" onClick={() => { guardarDadosCurso(); props.videosCurso()}} className="h-32 lg:h-64 mb-9 border-2 flex rounded-3xl">
+            
+            {abrirAlerta ?
+                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={false}/>
+            :
+                <></>
+            }
+            
             <div className="h-full w-[50%] lg:w-[30%] flex items-center justify-center">
                 <img className="h-[80%] ml-4" src={props.curso.banner} alt="Banner do curso de JavaScript"/>
             </div>

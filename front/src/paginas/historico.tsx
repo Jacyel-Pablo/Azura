@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react"
 import CardsdosCursos from "../components/cards_dos_cursos"
+import Alerta from "./alerta"
 
 interface Props {
     backend: string
@@ -12,6 +13,19 @@ interface Props {
 export default function Historico(props: Props)
 {
     const backend = props.backend
+
+    const [ textoAlerta, setTextoAlerta ] = useState<string>("")
+    const [ abrirAlerta, setAbrirAlerta ] = useState<boolean>(false)
+
+    function abrirFecharAlerta()
+    {
+        if (abrirAlerta) {
+            setAbrirAlerta(false)
+
+        } else {
+            setAbrirAlerta(true)
+        }
+    }
 
     interface Cursos{
         nome: string,
@@ -46,7 +60,8 @@ export default function Historico(props: Props)
                     setCursos(res["valor"])
 
                 } else {
-                    alert(res["error"])
+                    setTextoAlerta(res["error"])
+                    abrirFecharAlerta()
                 }
             })
         }
@@ -57,6 +72,13 @@ export default function Historico(props: Props)
 
     return (
         <div className="h-[91%] w-full overflow-y-auto overflow-x-hidden">
+
+            {abrirAlerta ?
+                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={false}/>
+            :
+                <></>
+            }
+
             <h1 className="text-7xl lg:text-8xl font-bold text-center py-12 text-white">Histórico</h1>
 
             <div className="w-[90%] ml-[5%]">

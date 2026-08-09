@@ -10,10 +10,6 @@ import jwt
 
 # Create your views here.
 
-@csrf_exempt
-def csrf_token(request):
-    return JsonResponse({'csrfToken': get_token(request)})
-
 def aula_video(request):
     f = Fernet(os.environ['SECRET_KEY'].encode()) # Cria uma instância do Fernet usando a chave secreta
 
@@ -30,28 +26,32 @@ def aula_video(request):
             # Pegar o usuário do banco de dados com base no id decodificado do token JWT
             usuario = AZURAUsuario.objects.get(id=jwt_token_decoded["id"])
 
-            plano_atual_decrypt = f.decrypt(usuario.plano_atual.encode()).decode()
+            if usuario.ativo:
+                plano_atual_decrypt = f.decrypt(usuario.plano_atual.encode()).decode()
 
-            # Pegar o diretorio atual do projeto e concatenar com o caminho da pasta onde estão os vídeos
-            nome_curso = request.GET.get("nomecurso")
-            aula = AZURAAula.objects.filter(curso__nome=nome_curso).values("link_video", "nome_video")
-            aula = list(aula.values())
+                # Pegar o diretorio atual do projeto e concatenar com o caminho da pasta onde estão os vídeos
+                nome_curso = request.GET.get("nomecurso")
+                aula = AZURAAula.objects.filter(curso__nome=nome_curso).values("link_video", "nome_video")
+                aula = list(aula.values())
 
-            # Logica para retornar os vídeos com base no plano do usuário
+                # Logica para retornar os vídeos com base no plano do usuário
 
-            videos = []
+                videos = []
 
-            for i in range(len(aula)):
-                match plano_atual_decrypt:
-                    case "Junior":
-                        if aula[i]["nome_video"].endswith("1"):
-                            videos.append({
-                                "url": aula[i]["link_video"],
-                                "titulo": aula[i]["nome_video"]
-                            })
-                            return JsonResponse({"videos": videos}, safe=False)
+                for i in range(len(aula)):
+                    match plano_atual_decrypt:
+                        case "Junior":
+                            if aula[i]["nome_video"].endswith("1"):
+                                videos.append({
+                                    "url": aula[i]["link_video"],
+                                    "titulo": aula[i]["nome_video"]
+                                })
+                                return JsonResponse({"videos": videos}, safe=False)
 
-            return JsonResponse({"videos": videos}, safe=False)
+                return JsonResponse({"videos": videos}, safe=False)
+            
+            else:
+                return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
                 
         except Exception as e:
             print(e)

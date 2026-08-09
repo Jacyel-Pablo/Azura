@@ -16,6 +16,38 @@ from datetime import datetime, timedelta, timezone
 
 load_dotenv() # Carrega as variáveis de ambiente do arquivo .env
 
+def enviarEmail(emailUsuario, titulo, texto, linkSite):
+    API_KEY = os.environ['KEY_EMAIL_BREVO'].encode()
+
+    url = "https://api.brevo.com/v3/smtp/email"
+
+    headers = {
+        "accept": "application/json",
+        "api-key": API_KEY,
+        "content-type": "application/json",
+    }
+
+    data = {
+        "sender": {
+            "name": "Azura",
+            "email": "jacyell.moura@gmail.com"
+        },
+        "to": [
+            {
+                "email": emailUsuario,
+            }
+        ],
+        "subject": titulo,
+        "htmlContent": f"""
+            <h1>{titulo}</h1>
+            <p>{texto} <a href="{linkSite}">{linkSite}</a></p>
+        """
+    }
+
+    response = requests.post(url, headers=headers, json=data)
+
+    return response.status_code
+
 anoNumerico = {
     "01": "Janeiro",
     "02": "Fevereiro",
@@ -61,7 +93,11 @@ def planoUsuario(request):
 
         usuario = AZURAUsuario.objects.get(id=token["id"])
 
-        return JsonResponse({"valor": f.decrypt(usuario.plano_atual.encode()).decode()})
+        if usuario.ativo:
+            return JsonResponse({"valor": f.decrypt(usuario.plano_atual.encode()).decode()})
+
+        else:
+            return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)            
 
     except Exception as e:
         print(f"ocorreu um erro {e}")
@@ -75,6 +111,9 @@ def criarUsuario(request):
 
             dados = loads(request.body)
             email = dados.get('email')
+
+            # Email para enviar o link para ativa a conta
+            emailEnvio = email
 
             email_hash = hashlib.sha256(email.encode()).hexdigest() # Gerar o hash do email
 
@@ -152,9 +191,17 @@ def criarUsuario(request):
 
                 usuario = AZURAUsuario.objects.create(email=email, email_hash=email_hash, id_assinatura="", senha=senha, plano_atual=plano_atual, data_proximo_pagamento=None)
 
-                jwt_login = jwt.encode({'id': str(usuario.id), "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=1)}, os.environ['SECRET_KEY_JWT'], algorithm='HS256')
-                    
-                return JsonResponse({'result': 'Usuário criado com sucesso', 'jwt': jwt_login}, status=200)
+                emailParaUsuario = enviarEmail(emailEnvio, "Ativação da conta", "Olá usuário verificamos que você criou uma conta no nosso\nsite para ativar sua conta acesse esse link:", os.getenv('URL_FRONT') + f"/ativar?id={usuario.id}")
+
+                if emailParaUsuario == 201:
+                    jwt_login = jwt.encode({'id': str(usuario.id), "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=1)}, os.environ['SECRET_KEY_JWT'], algorithm='HS256')
+
+                    return JsonResponse({'result': 'Usuário criado com sucesso\nconfira o email para ativar sua conta\nverifique o spam', 'jwt': jwt_login}, status=200)
+
+                else:
+                    usuario.delete()
+
+                    return JsonResponse({'error': 'Não foi possivel enviar o email para usuário tenter novamente conferindo o email'}, status=405)
 
         else:
             return JsonResponse({'error': 'Método não permitido'}, status=405)
@@ -162,6 +209,29 @@ def criarUsuario(request):
     except Exception as e:
         print(e)
         return JsonResponse({"error": "Ocorreu um erro ao criar o usuário."})
+
+@csrf_exempt
+def ativarUsuario(request):
+    try:
+        if request.method != "PATCH":
+            return JsonResponse({'error': 'Método não permitido'}, status=405)
+
+        dados = loads(request.body)
+        idUsuario = dados.get('idusuario')
+
+        usuario = AZURAUsuario.objects.get(id=idUsuario)
+        usuario.ativo = True
+
+        usuario.save()
+
+        print("oi")
+
+        return JsonResponse({"valor": "Usuário ativado com sucesso."})
+
+    except Exception as e:
+        print(f"ocorreu um erro {e}")
+
+        return JsonResponse({"error": "Não foi possivel ativar o usuário atual."})
 
 @csrf_exempt
 def verificar_jwt(request):
@@ -175,9 +245,13 @@ def verificar_jwt(request):
                 token = jwt.decode(jwt_atual, os.environ['SECRET_KEY_JWT'], algorithms=["HS256"])
 
                 try:
-                    AZURAUsuario.objects.get(id=token["id"])
+                    usuario = AZURAUsuario.objects.get(id=token["id"])
 
-                    return JsonResponse({'result': True}, status=200)
+                    if usuario.ativo:
+                        return JsonResponse({'result': True}, status=200)
+
+                    else:
+                        return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
 
                 except AZURAUsuario.DoesNotExist:
                     return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})
@@ -208,13 +282,17 @@ def login(request):
             try:
                 usuario = AZURAUsuario.objects.get(email_hash=email_hash)
 
-                if usuario.senha == senha_hash:
-                    jwt_login = jwt.encode({'id': str(usuario.id), "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=1)}, os.environ['SECRET_KEY_JWT'], algorithm='HS256')
+                if usuario.ativo:
+                    if usuario.senha == senha_hash:
+                        jwt_login = jwt.encode({'id': str(usuario.id), "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=1)}, os.environ['SECRET_KEY_JWT'], algorithm='HS256')
 
-                    return JsonResponse({'result': True, 'token': jwt_login}, status=200)
-                
+                        return JsonResponse({'result': True, 'token': jwt_login}, status=200)
+                    
+                    else:
+                        return JsonResponse({'error': 'Senha incorreta'}, status=400)
+
                 else:
-                    return JsonResponse({'error': 'Senha incorreta'}, status=400)
+                    return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
 
             except AZURAUsuario.DoesNotExist:
                 return JsonResponse({'error': 'Usuário não encontrado'}, status=404)
@@ -234,9 +312,15 @@ def apagarUsuario(request):
             token = jwt.decode(jwt_atual, os.environ['SECRET_KEY_JWT'], algorithms=["HS256"])
 
             try:
-                AZURAUsuario.objects.get(id=token["id"]).delete()
+                usuario = AZURAUsuario.objects.get(id=token["id"])
 
-                return JsonResponse({'valor': "Usuário deletado"}, status=200)
+                if usuario.ativo:
+                    usuario.delete()
+
+                    return JsonResponse({'valor': "Usuário deletado"}, status=200)
+
+                else:
+                    return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
 
             except AZURAUsuario.DoesNotExist:
                 return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})
@@ -258,9 +342,13 @@ def pegarDataCriacaoConta(request):
             try:
                 usuario = AZURAUsuario.objects.get(id=token["id"])
 
-                data_criacao_conta = f"Conta criada em: {usuario.data_criacao_conta.strftime('%d')} de {anoNumerico[usuario.data_criacao_conta.strftime('%m')]} de {usuario.data_criacao_conta.strftime('%Y')}"
+                if usuario.ativo:
+                    data_criacao_conta = f"Conta criada em: {usuario.data_criacao_conta.strftime('%d')} de {anoNumerico[usuario.data_criacao_conta.strftime('%m')]} de {usuario.data_criacao_conta.strftime('%Y')}"
 
-                return JsonResponse({'data_criacao_conta': data_criacao_conta}, status=200)
+                    return JsonResponse({'data_criacao_conta': data_criacao_conta}, status=200)
+
+                else:
+                    return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
 
             except AZURAUsuario.DoesNotExist:
                 return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})
@@ -284,20 +372,24 @@ def pegarPlanoAtualProximoPagamento(request):
             try:
                 usuario = AZURAUsuario.objects.get(id=token["id"])
 
-                plano_atual = f.decrypt(usuario.plano_atual.encode()).decode()
-                data_proximo_pagamento = usuario.data_proximo_pagamento
+                if usuario.ativo:
+                    plano_atual = f.decrypt(usuario.plano_atual.encode()).decode()
+                    data_proximo_pagamento = usuario.data_proximo_pagamento
 
-                dados = {
-                    "plano_atual": plano_atual,
-                }
+                    dados = {
+                        "plano_atual": plano_atual,
+                    }
 
-                if (plano_atual == "Junior"):
-                    dados["data_proximo_pagamento"] = "Plano gratuito, sem data de pagamento"
+                    if (plano_atual == "Junior"):
+                        dados["data_proximo_pagamento"] = "Plano gratuito, sem data de pagamento"
+
+                    else:
+                        dados["data_proximo_pagamento"] = f"Próximo pagamento em: {data_proximo_pagamento.strftime('%d')} de {anoNumerico[data_proximo_pagamento.strftime('%m')]} de {data_proximo_pagamento.strftime('%Y')}"
+
+                    return JsonResponse({'valor': dados}, status=200)
 
                 else:
-                    dados["data_proximo_pagamento"] = f"Próximo pagamento em: {data_proximo_pagamento.strftime('%d')} de {anoNumerico[data_proximo_pagamento.strftime('%m')]} de {data_proximo_pagamento.strftime('%Y')}"
-
-                return JsonResponse({'valor': dados}, status=200)
+                    return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
 
             except AZURAUsuario.DoesNotExist:
                 return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})

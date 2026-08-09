@@ -5,6 +5,7 @@ import garotoPython from '../assets/Garoto python.png';
 import garotaJs from '../assets/garota js.png';
 import htmlCss from '../assets/Garoto e Garota html e css.png';
 import BanersLinguagens from '../components/Baners_linguagens';
+import Alerta from './alerta';
 import 'swiper/css';
 import 'swiper/css/navigation';
 import 'swiper/css/pagination';
@@ -26,6 +27,19 @@ export default function ListaCursos(props: Props)
 
     const [cursos, setCursos] = useState<Curso[]>([]);
 
+    const [ textoAlerta, setTextoAlerta ] = useState<string>("")
+    const [ abrirAlerta, setAbrirAlerta ] = useState<boolean>(false)
+
+    function abrirFecharAlerta()
+    {
+        if (abrirAlerta) {
+            setAbrirAlerta(false)
+
+        } else {
+            setAbrirAlerta(true)
+        }
+    }
+
     let flagMain = true
 
     useEffect(() => {
@@ -42,13 +56,26 @@ export default function ListaCursos(props: Props)
             },
             credentials: 'include',
 
-        }).then(res => res.json()).then(res => {            
-            setCursos(res)
+        }).then(res => res.json()).then(res => {      
+            if (res.error) {
+                setTextoAlerta(res.error)
+                abrirFecharAlerta()
+
+            } else {
+                setCursos(res)
+            }   
         })
     }, [])
 
     return (
         <div className="h-[91%] lg:h-full w-full overflow-auto">
+
+            {abrirAlerta ?
+                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={false}/>
+            :
+                <></>
+            }
+
             <Swiper
                 modules={[Navigation, Pagination, Autoplay]}
                 navigation={true}

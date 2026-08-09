@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from .views import criarUsuario, login, verificar_jwt, csrftoken, apagarUsuario, pegarDataCriacaoConta, pegarPlanoAtualProximoPagamento, planoUsuario
+from .views import criarUsuario, login, verificar_jwt, csrftoken, apagarUsuario, pegarDataCriacaoConta, pegarPlanoAtualProximoPagamento, planoUsuario, ativarUsuario
 
 urlpatterns = [
     path('csrftoken/', csrftoken),
@@ -27,4 +27,5 @@ urlpatterns = [
     path('data_criacao_conta/', pegarDataCriacaoConta),
     path('plano_atual_proximo_pagamento/', pegarPlanoAtualProximoPagamento),
     path('plano_usuario/', planoUsuario),
+    path('ativar_usuario/', ativarUsuario),
 ]

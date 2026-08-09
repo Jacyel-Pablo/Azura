@@ -35,14 +35,17 @@ export default function PlanoBox(props: Props)
 
         }).then(res => res.json()).then(async res => {
             if (res.result != undefined) {
-                cookieStore.set('jwt', res.jwt)
-                location.href = "/dashboard"  
+                setAbrirAlerta(true)
+                setTextoAlerta("Verifique seu email e ative sua conta")
 
             } else {
-                alert(res.error)
+                setAbrirAlerta(true)
+                setTextoAlerta(res.error)
             }
         })
     }
+
+    const [ textoAlerta, setTextoAlerta ] = useState<string>("Ação indisponivel no momento")
 
     const [ abrirAlerta, setAbrirAlerta ] = useState<boolean>(false)
 
@@ -60,7 +63,7 @@ export default function PlanoBox(props: Props)
         <div className={`h-[90%] w-[90%] lg:w-[28.3333%] mb-8 lg:mb-0 ${props.alterarPlano ? "mt-3" : "mt-12"} lg:mb-20 ml-[5%] lg:ml-[4%] border-4 border-white rounded-4xl`}>
 
             {abrirAlerta ? 
-                <Alerta texto="Ação indisponivel no momento" fechar={() => abrirFecharAlerta()}/>
+                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={true} />
             
             :
                 <></>

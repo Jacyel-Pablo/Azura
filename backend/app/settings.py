@@ -133,15 +133,13 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_STORAGE = "whitenoise.storage.CompressedManifestStaticFilesStorage"
 
 CORS_ALLOWED_ORIGINS = [
-    # "http://localhost:5173",
-    "https://azura-sepia.vercel.app"
+    os.getenv('URL_FRONT')
 ]
 
 CORS_ALLOW_CREDENTIALS = True
 
 CSRF_TRUSTED_ORIGINS = [
-    # "http://localhost:5173",
-    "https://azura-sepia.vercel.app"
+    os.getenv('URL_FRONT')
 ]
 
 CSRF_COOKIE_SECURE = True

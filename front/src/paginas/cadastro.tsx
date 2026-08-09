@@ -2,6 +2,7 @@ import { useState, useEffect } from "react"
 import PlanoBox from "../components/plano_box"
 import { initMercadoPago } from '@mercadopago/sdk-react'
 import { CardPayment } from '@mercadopago/sdk-react';
+import Alerta from "./alerta";
 
 interface Props {
     backend: string
@@ -76,9 +77,21 @@ export default function Cadastro(props: Props)
         amount: 1,
     };
 
+    const [ textoAlerta, setTextoAlerta ] = useState<string>("")
+    const [ abrirAlerta, setAbrirAlerta ] = useState<boolean>(false)
+
+    function abrirFecharAlerta()
+    {
+        if (abrirAlerta) {
+            setAbrirAlerta(false)
+
+        } else {
+            setAbrirAlerta(true)
+        }
+    }
+
     const onSubmit = async (formData: any) => {
         // callback chamado ao clicar no botão de submissão dos dados
-        console.log(formData)
         fetch(`${backend}/usuarios/criarusuario/`, {
             method: "POST",
             headers: {
@@ -101,11 +114,10 @@ export default function Cadastro(props: Props)
                 // location.href = "/dashboard"  
 
             } else {
-                alert(res.error)
+                setTextoAlerta(res.error)
+                abrirFecharAlerta()
             }
         })
-
-        console.log()
     };
 
     const onError = async (error: any) => {
@@ -125,12 +137,14 @@ export default function Cadastro(props: Props)
         function getCookie() {
             fetch(`${backend}/usuarios/csrftoken/`, {credentials: "include"}).then(res => res.json()).then(async res => {
                 if (res.valor) {
+                    console.log(res)
                     cookieStore.set("csrftoken", res.valor)
 
                     setCookie(res.valor)
 
                 } else {
-                    alert(res.error)
+                    setTextoAlerta(res.error)
+                    abrirFecharAlerta()
                 }
 
             })
@@ -141,6 +155,13 @@ export default function Cadastro(props: Props)
 
     return (
         <div className="h-[100dvh] w-[100dvw] bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex items-center justify-center">
+
+            {abrirAlerta ?
+                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={false}/>
+            :
+                <></>
+            }
+
             {tela === "cadastro" ?
                 <div className="h-[90%] w-full lg:w-[50%] overflow-y-auto border-4 border-white rounded-4xl flex flex-col justify-center">
                     <h1 className="text-5xl text-white text-center">Cadastra-se</h1>

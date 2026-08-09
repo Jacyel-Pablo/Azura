@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import Alerta from "./alerta";
 
 interface Props {
     backend: string
@@ -28,6 +29,19 @@ export default function Index(props: Props)
         })
     }
 
+    const [ abrirAlerta, setAbrirAlerta ] =  useState<boolean>(false)
+    const [ textoAlerta, setTextoAlerta ] = useState<string>("")
+
+    function abreFecharAlerta()
+    {
+        if (abrirAlerta) {
+            setAbrirAlerta(false)
+
+        } else {
+            setAbrirAlerta(true)
+        }
+    }
+
     function enviarDados()
     {
         if (dados.email.length < 5 || dados.senha.length < 5)
@@ -51,7 +65,8 @@ export default function Index(props: Props)
                     location.href = "/dashboard"
 
                 } else {
-                    alert(res.error)
+                    setTextoAlerta(res.error)
+                    abreFecharAlerta()
                 }
             })
         }
@@ -66,7 +81,8 @@ export default function Index(props: Props)
                     setCsrftoken(res.valor)
 
                 } else {
-                    alert(res.error)
+                    setTextoAlerta(res.error)
+                    abreFecharAlerta()
                 }
             })
         }
@@ -76,6 +92,13 @@ export default function Index(props: Props)
 
     return (
         <div className="h-[100dvh] w-[100dvw] bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex items-center justify-center">
+
+            {abrirAlerta ? 
+                <Alerta texto={textoAlerta} fechar={() => abreFecharAlerta()} func={false} />
+            :
+                <></>
+            }
+
             <div className="h-[90%] w-full lg:w-[50%] overflow-y-auto border-4 border-white rounded-4xl flex flex-col justify-center">
                 <h1 className="text-8xl text-white text-center">Login</h1>
 

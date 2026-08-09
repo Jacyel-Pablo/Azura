@@ -17,12 +17,10 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from django.urls import include
-from aulas.views import csrf_token
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('usuarios/', include('usuarios.urls')),
     path('aulas/', include('aulas.urls')),
     path('cursos/', include('cursos.urls')),
-    path('csrftoken/', csrf_token),
 ]

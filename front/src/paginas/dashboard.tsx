@@ -5,6 +5,7 @@ import Historico from "./historico"
 import Conta from "./conta"
 import VideosDoCurso from "./videos_do_curso"
 import PlanoBox from "../components/plano_box"
+import Alerta from "./alerta"
 
 interface Props{
     backend: string,
@@ -36,6 +37,19 @@ export default function Dashboard(props: Props)
     function videosCurso()
     {
         setPagina("videosDoCurso")
+    }
+
+    const [ textoAlerta, setTextoAlerta ] = useState<string>("")
+    const [ abrirAlerta, setAbrirAlerta ] = useState<boolean>(false)
+
+    function abrirFecharAlerta()
+    {
+        if (abrirAlerta) {
+            setAbrirAlerta(false)
+
+        } else {
+            setAbrirAlerta(true)
+        }
     }
 
     const [  menuInformacoes, setMenuInformacoes ] = useState(true)
@@ -126,7 +140,8 @@ export default function Dashboard(props: Props)
                     setPlanoAtual(res.valor)                    
 
                 } else {
-                    alert(res.error)
+                    setTextoAlerta(res.error)
+                    abrirFecharAlerta()
                 }
             })
         }
@@ -134,6 +149,13 @@ export default function Dashboard(props: Props)
 
     return (
         <div className="relative h-[100dvh] w-full bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex">
+            
+            {abrirAlerta ?
+                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={false}/>
+            :
+                <></>
+            }
+
             {/* Abrir a parte de planos na aba conta */}
             {alterarPlano ? 
                 <div className="bg-linear-to-r/srgb from-indigo-500 to-teal-400 fixed z-30">

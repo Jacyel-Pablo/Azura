@@ -8,8 +8,8 @@ from cryptography.fernet import Fernet
 # Register your models here.
 @admin.register(AZURAUsuario)
 class AZURAUsuarioAdmin(admin.ModelAdmin):
-    list_display = ('id', 'data_proximo_pagamento', 'data_criacao_conta')
-    # list_display = ('id', 'email_decrypt', 'id_assinatura_decrypt', 'plano_atual_decrypt', 'data_proximo_pagamento', 'data_criacao_conta')
+    list_display = ('id', 'data_proximo_pagamento', 'data_criacao_conta', 'ativo', 'admin')
+    # list_display = ('id', 'email_decrypt', 'id_assinatura_decrypt', 'plano_atual_decrypt', 'data_proximo_pagamento', 'data_criacao_conta', 'ativo', 'admin')
 
     # def email_decrypt(self, obj):
     #     return f.decrypt(obj.email.encode()).decode()

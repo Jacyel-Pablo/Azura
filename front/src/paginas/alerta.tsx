@@ -1,6 +1,7 @@
 interface Props{
     texto: string
-    fechar: () => void
+    fechar: () => void,
+    func: boolean
 }
 
 export default function Alerta(props: Props)
@@ -17,7 +18,11 @@ export default function Alerta(props: Props)
 
                     {/* Botões de cancelar ou ter a confirmação */}
                     <div className="h-[20%] flex items-center justify-end">
-                        <input onClick={() => props.fechar()} className="h-14 lg:h-14 xl:h-20 w-[30%] lg:w-[25%] xl:w-[22%] bg-red-500 hover:bg-red-600 border-2 border-black rounded-2xl lg:text-2xl xl:text-4xl ml-5 mr-5" type="button" value="Fechar" />
+                        {props.func ?
+                            <input onClick={() => {location.href = "/"}} className="h-14 lg:h-14 xl:h-20 w-[30%] lg:w-[25%] xl:w-[22%] bg-red-500 hover:bg-red-600 border-2 border-black rounded-2xl lg:text-2xl xl:text-4xl ml-5 mr-5" type="button" value="Fechar" />
+                        :
+                            <input onClick={() => props.fechar()} className="h-14 lg:h-14 xl:h-20 w-[30%] lg:w-[25%] xl:w-[22%] bg-red-500 hover:bg-red-600 border-2 border-black rounded-2xl lg:text-2xl xl:text-4xl ml-5 mr-5" type="button" value="Fechar" />
+                        }
                     </div>
                 </div>
             </div>

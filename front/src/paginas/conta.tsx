@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import Alerta from "./alerta"
 
 interface Props{
     setMostrarConfirmacao: () => void
@@ -19,6 +20,20 @@ export default function Conta(props: Props) {
         props.setMostrarConfirmacao()
     }
 
+    const [ alertaFunc, setAlertaFunc ] = useState<boolean>(false)
+    const [ textoAlerta, setTextoAlerta ] = useState<string>("")
+    const [ abrirAlerta, setAbrirAlerta ] = useState<boolean>(false)
+
+    function abrirFecharAlerta()
+    {
+        if (abrirAlerta) {
+            setAbrirAlerta(false)
+
+        } else {
+            setAbrirAlerta(true)
+        }
+    }
+
     async function apagarUsuario() {
         const jwt_token = await cookieStore.get("jwt")
         const csrftoken = await cookieStore.get("csrftoken")
@@ -34,15 +49,19 @@ export default function Conta(props: Props) {
 
         }).then(res => res.json()).then(async res => {
             if (res.valor === "Usuário deletado") {
-                alert(res.valor)
+                setTextoAlerta(res.valor)
+                abrirFecharAlerta()
 
                 await cookieStore.delete("jwt")
                 await cookieStore.delete("csrftoken")
 
-                window.location.href = "/"
+                setAlertaFunc(true)
 
             } else {
-                alert(res.error)
+                setTextoAlerta(res.error)
+                abrirFecharAlerta()
+
+                setAlertaFunc(false)
             }
         })
     }
@@ -94,7 +113,9 @@ export default function Conta(props: Props) {
                     setDataCriacaoConta(res.data_criacao_conta)
 
                 } else {
-                    alert(res.error)
+                    setTextoAlerta(res.error)
+                    abrirFecharAlerta()
+                    setAlertaFunc(false)
                 }
             })
         }
@@ -116,7 +137,9 @@ export default function Conta(props: Props) {
                     setInformacoesPlano(res.valor)
                 }
                 else {
-                    alert(res.error)
+                    setTextoAlerta(res.error)
+                    abrirFecharAlerta()
+                    setAlertaFunc(false)
                 }
             })
         }
@@ -125,6 +148,12 @@ export default function Conta(props: Props) {
     return (
         <div className="h-[91dvh] lg:h-dvh w-full overflow-x-hidden overflow-y-auto">
             
+            {abrirAlerta ?
+                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={alertaFunc}/>
+            :
+                <></>
+            }
+
             <h1 className="text-6xl lg:text-8xl font-bold text-center py-12 text-white">Minha Conta</h1>
 
             <div className="h-[35%] lg:h-[45%] xl:h-[55%] w-[90%] lg:w-[60%] ml-[5%] lg:ml-[20%] rounded-3xl border-[3px] bg-white">

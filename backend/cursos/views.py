@@ -41,13 +41,17 @@ def salvarCursosHistorico(request):
         # Pegar o usuário do banco de dados com base no id decodificado do token JWT
         usuario = AZURAUsuario.objects.get(id=jwt_token_decoded["id"])
 
-        curso_atual = dados.get('curso')
+        if usuario.ativo:
+            curso_atual = dados.get('curso')
 
-        curso = AZURACurso.objects.get(nome=curso_atual)
+            curso = AZURACurso.objects.get(nome=curso_atual)
 
-        AZURACursoAssistidos.objects.create(fk_curso=curso, fk_usuario=usuario)
+            AZURACursoAssistidos.objects.create(fk_curso=curso, fk_usuario=usuario)
 
-        return JsonResponse({'valor': True}, status=201)
+            return JsonResponse({'valor': True}, status=201)
+
+        else:
+            return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
 
     except Exception as e:
         if (str(e).startswith('duplicate key value violates unique constraint "unique_fk_curso_fk_usuario"') == True):
@@ -71,19 +75,23 @@ def listaCursosHistorico(request):
 
         usuario = AZURAUsuario.objects.get(id=jwt_token_decoded["id"])
 
-        cursosHistorico = list(AZURACursoAssistidos.objects.filter(fk_usuario=usuario).values("fk_curso_id"))
+        if usuario.ativo:
+            cursosHistorico = list(AZURACursoAssistidos.objects.filter(fk_usuario=usuario).values("fk_curso_id"))
 
-        dadosCursos = []
+            dadosCursos = []
 
-        for i in range(len(cursosHistorico)):
-            cursos = AZURACurso.objects.get(id=cursosHistorico[i]["fk_curso_id"])
+            for i in range(len(cursosHistorico)):
+                cursos = AZURACurso.objects.get(id=cursosHistorico[i]["fk_curso_id"])
 
-            dadosCursos.append({
-                "nome": cursos.nome,
-                "banner": cursos.banner
-            })
+                dadosCursos.append({
+                    "nome": cursos.nome,
+                    "banner": cursos.banner
+                })
 
-        return JsonResponse({'valor': dadosCursos}, status=201)
+            return JsonResponse({'valor': dadosCursos}, status=201)
+
+        else:
+            return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
 
     except Exception as e:
         print(f"Erro ao lista os cursos do historico: {e}")
@@ -102,14 +110,18 @@ def apagarCurso(request):
 
         usuario = AZURAUsuario.objects.get(id=jwt_token_decoded["id"])
 
-        dados = loads(request.body)
-        nomeCurso = dados.get('nomeCurso')
+        if usuario.ativo:
+            dados = loads(request.body)
+            nomeCurso = dados.get('nomeCurso')
 
-        curso = AZURACurso.objects.get(nome=nomeCurso)
+            curso = AZURACurso.objects.get(nome=nomeCurso)
 
-        AZURACursoAssistidos.objects.get(fk_usuario=usuario, fk_curso=curso).delete()
+            AZURACursoAssistidos.objects.get(fk_usuario=usuario, fk_curso=curso).delete()
 
-        return JsonResponse({"valor": True})
+            return JsonResponse({"valor": True})
+
+        else:
+            return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
 
     except Exception as e:
         print(f"Erro ao apagar o cursos do historico: {e}")
