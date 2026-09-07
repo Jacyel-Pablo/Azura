@@ -51,8 +51,11 @@ export default function AulaCard(props: Props) {
     return (
         <div
             className="
-            w-full
+            w-[80%]
+            lg:w-full
             min-w-0
+            ml-[10%]
+            lg:ml-0
 
             rounded-2xl sm:rounded-[26px] lg:rounded-[32px]
             border-[3px] sm:border-[4px] lg:border-[5px]
@@ -67,7 +70,8 @@ export default function AulaCard(props: Props) {
             lg:px-10
 
             flex
-            flex-row
+            lg:flex-row
+            flex-col
             items-center
 
             gap-3
@@ -78,8 +82,52 @@ export default function AulaCard(props: Props) {
             "
         >
 
+            <button
+                className="
+                ml-[55%]
+                lg:ml-0
+                w-[30%]
+                lg:w-0
+
+                h-10
+                lg:h-0
+
+                rounded-xl
+                sm:rounded-2xl
+                lg:rounded-[30px]
+
+                border-[3px]
+                sm:border-[0px]
+                lg:border-[0px]
+                border-black
+
+                bg-red-500
+                text-white
+
+                text-xl
+                text-[32px]
+                lg:text-[0px]
+                xl:text-[0px]
+
+                leading-none
+
+                flex
+                items-center
+                justify-center
+
+                hover:bg-red-600
+                active:scale-95
+                "
+                aria-label="Excluir curso"
+                onClick={e => {elementosAulas.current = e; props.definirConfigTelaApagar("Gostaria de apagar", `${props.nome_video} ?`, () => apagarAula()); props.setMostrarConfirmacao()}}
+            >
+                X
+            </button>
+
+            <hr className="h-1.5 lg:h-0 w-full lg:w-0 border-black" />
+
             {/* Capa */}
-            <div className="w-[30%]">
+            <div className="w-[85%] lg:w-[30%]">
                 <video src={props.link_video} controls></video>
             </div>
 
@@ -91,9 +139,9 @@ export default function AulaCard(props: Props) {
                 leading-tight
                 break-words
 
-                text-sm
-                sm:text-lg
-                md:text-2xl
+                text-center
+                lg:text-left
+                text-3xl
                 lg:text-3xl
                 xl:text-[42px]
                 "
@@ -118,7 +166,8 @@ export default function AulaCard(props: Props) {
                 className="
                 w-full
 
-                h-10
+                h-0
+                lg:h-10
                 sm:h-12
                 md:h-14
                 lg:h-[65px]
@@ -128,7 +177,7 @@ export default function AulaCard(props: Props) {
                 sm:rounded-2xl
                 lg:rounded-[30px]
 
-                border-[2px]
+                border-[0px]
                 sm:border-[3px]
                 lg:border-[4px]
                 border-black
@@ -137,8 +186,7 @@ export default function AulaCard(props: Props) {
                 text-white
 
                 text-xl
-                sm:text-2xl
-                md:text-3xl
+                text-[0px]
                 lg:text-[32px]
                 xl:text-[35px]
 
