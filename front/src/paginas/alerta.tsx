@@ -7,7 +7,7 @@ interface Props{
 export default function Alerta(props: Props)
 {
     return(
-        <div className="h-[100dvh] w-[100dvw] bg-gray-500/80 fixed top-0 left-0">
+        <div className="h-[100dvh] w-[100dvw] bg-gray-500/80 fixed top-0 left-0 z-40">
             <div className="h-full w-full flex items-center justify-center">
                 <div className="h-[70%] w-full lg:w-[50%] bg-white rounded-3xl border-4">
 

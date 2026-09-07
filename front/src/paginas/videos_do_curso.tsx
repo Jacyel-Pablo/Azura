@@ -52,7 +52,7 @@ export default function VideosDoCurso(props: Props)
 
                 const jwt = await cookieStore.get("jwt")
 
-                await fetch(`${backend}/aulas/aula_video?nomecurso=${nomeCurso}`, {
+                await fetch(`${backend}/aulas/aula_video?nomecurso=${nomeCurso}&adminmodo=falso`, {
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",

@@ -16,7 +16,7 @@ class AZURAUsuario(models.Model):
     )
     email = models.CharField(unique=True, default="")
     email_hash = models.CharField(max_length=64, unique=True, default="") # Campo para armazenar o hash do email
-    id_assinatura = models.CharField(max_length=255, unique=True, default="", blank=True, null=True)
+    id_assinatura = models.CharField(max_length=255, default="", blank=True, null=True)
     senha = models.CharField(max_length=100, default="")
     plano_atual = models.CharField(max_length=100, default='Gratuito')
     data_proximo_pagamento = models.DateField(null=True, blank=True, default="")

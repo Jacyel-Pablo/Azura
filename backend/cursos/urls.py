@@ -16,11 +16,13 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path
-from .views import lista_cursos, salvarCursosHistorico, listaCursosHistorico, apagarCurso
+from .views import lista_cursos, salvarCursosHistorico, listaCursosHistorico, apagarCurso, apagarCursoDoBanco, criarCurso
 
 urlpatterns = [
     path('lista_cursos/', lista_cursos, name='lista_cursos'),
     path('salvar_cursos_historico/', salvarCursosHistorico),
     path('lista_cursos_historico/', listaCursosHistorico),
-    path('apagar_curso/', apagarCurso)
+    path('apagar_curso/', apagarCurso),
+    path('apagarcursodobanco/', apagarCursoDoBanco),
+    path('criar_curso/', criarCurso),
 ]

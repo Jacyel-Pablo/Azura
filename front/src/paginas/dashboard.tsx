@@ -6,6 +6,7 @@ import Conta from "./conta"
 import VideosDoCurso from "./videos_do_curso"
 import PlanoBox from "../components/plano_box"
 import Alerta from "./alerta"
+import Admin from "./admin"
 
 interface Props{
     backend: string,
@@ -50,6 +51,14 @@ export default function Dashboard(props: Props)
         } else {
             setAbrirAlerta(true)
         }
+    }
+
+    const [ voltarPag, setVoltarPag ] = useState<boolean>(false)
+
+    function adicionarTextoAlerta(texto: string, voltarPagInit: boolean)
+    {
+        setVoltarPag(voltarPagInit)
+        setTextoAlerta(texto)
     }
 
     const [  menuInformacoes, setMenuInformacoes ] = useState(true)
@@ -107,6 +116,9 @@ export default function Dashboard(props: Props)
     // Pegar o Plano atual se for para atualizar o plano
     const [ planoAtual, setPlanoAtual ] = useState<string>()
 
+    const [ isAdmin, setIsAdmin ] = useState<boolean>(false)
+    const [ frontAdmin, setFrontAdmin ] = useState<boolean>(false)
+
     let flagMain = true
     
     useEffect(() => {
@@ -115,6 +127,7 @@ export default function Dashboard(props: Props)
 
             pegarCsrfToken()
             planoUsuario()
+            verificarAdm()
         }
 
         async function pegarCsrfToken() {
@@ -145,13 +158,42 @@ export default function Dashboard(props: Props)
                 }
             })
         }
+
+        async function verificarAdm()
+        {
+            const jwt_token = await cookieStore.get("jwt")
+            const csrftoken = await cookieStore.get("csrftoken")
+
+            fetch(`${backend}/usuarios/verificar_admin/`, {
+                method: "GET",
+                headers: {
+                    'Authorization': `Bearer ${jwt_token?.value || ""}`,
+                    "X-CSRFToken": csrftoken?.value || "",
+                    'Content-Type': 'application/json'
+                },
+                credentials: "include"
+
+            }).then(res => res.json()).then(res => {
+                if (res.admin != null) {
+                    if (res.admin === true) {
+                        setIsAdmin(res.admin)
+
+                    }
+
+                } else {
+                    adicionarTextoAlerta(res.error, true)
+                    abrirFecharAlerta()               
+                }
+            })
+
+        }
     }, [])
 
     return (
-        <div className="relative h-[100dvh] w-full bg-linear-to-r/srgb from-indigo-500 to-teal-400 flex">
+        <div className={`relative h-[100dvh] w-full ${frontAdmin ? "bg-white" : "bg-linear-to-r/srgb from-indigo-500 to-teal-400"} flex`}>
             
             {abrirAlerta ?
-                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={false}/>
+                <Alerta texto={textoAlerta} fechar={() => abrirFecharAlerta()} func={voltarPag}/>
             :
                 <></>
             }
@@ -193,7 +235,7 @@ export default function Dashboard(props: Props)
 
             {/* Janela de confirma apagar a conta */}
             {mostrarConfirmacao ? 
-                <div className="h-[100dvh] w-[100dvw] bg-gray-500/80 fixed">
+                <div className="h-[100dvh] w-[100dvw] bg-gray-500/80 fixed z-50">
                     <div className="h-full w-full flex items-center justify-center">
                         <div className="h-[70%] w-full lg:w-[50%] bg-white rounded-3xl border-4">
 
@@ -215,7 +257,7 @@ export default function Dashboard(props: Props)
                 <></>
             }
 
-            <div className={`h-[100dvh] w-full fixed inset-y-0 left-0 z-20 lg:w-[28%] transition-all duration-500 ${menuInformacoes ? 'ml-[-100%]' : 'ml-[0%]'} lg:ml-0 items-center absolute lg:static flex flex-col bg-black lg:bg-black/55`}>
+            <div className={`h-[100dvh] w-full fixed inset-y-0 left-0 z-20 lg:w-[28%] transition-all duration-500 ${menuInformacoes ? 'ml-[-100%]' : 'ml-[0%]'} lg:ml-0 items-center absolute lg:static flex flex-col ${frontAdmin ? "bg-gray-300": "bg-black lg:bg-black/55"} overflow-y-auto`}>
                 <div className="h-[10%] lg:h-0 w-full lg:w-0 flex justify-end">
                     <input onClick={() => abreFecharMenuInformacoes()} className="text-6xl mt-2 text-white text-end px-7 rotate-180" type="button" value="⮕" />
                 </div>
@@ -224,9 +266,15 @@ export default function Dashboard(props: Props)
                 <IconePerfilUsuario/>
 
                 {/* Configurações */}
-                <input onClick={() => {setPagina("inicio"); abreFecharMenuInformacoes()}} className="mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Inicio" />
-                <input onClick={() => {setPagina("historico"); abreFecharMenuInformacoes()}} className="mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Historico" />
-                <input onClick={() => {setPagina("conta"); abreFecharMenuInformacoes()}} className="mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 text-white hover:bg-black/35" type="button" value="Conta" />
+                <input onClick={() => {setPagina("inicio"); abreFecharMenuInformacoes(); setFrontAdmin(false)}} className={`mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 ${frontAdmin ? "text-black" : "text-white"} hover:scale-110 active:scale-110 hover:bg-black/35`} type="button" value="Inicio" />
+                <input onClick={() => {setPagina("historico"); abreFecharMenuInformacoes(); setFrontAdmin(false)}} className={`mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 ${frontAdmin ? "text-black" : "text-white"} hover:scale-110 active:scale-110 hover:bg-black/35`} type="button" value="Historico" />
+                <input onClick={() => {setPagina("conta"); abreFecharMenuInformacoes(); setFrontAdmin(false)}} className={`mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 ${frontAdmin ? "text-black" : "text-white"} hover:scale-110 active:scale-110 hover:bg-black/35`} type="button" value="Conta" />
+
+                {isAdmin ? 
+                    <input onClick={() => {setPagina("admin"); abreFecharMenuInformacoes(); setFrontAdmin(true)}} className={`mt-10 w-full lg:w-[90%] text-5xl rounded-3xl py-2 ${frontAdmin ? "text-black" : "text-white"} hover:scale-110 active:scale-110 hover:bg-black/35`} type="button" value="Admin" />
+                :
+                    <></>
+                }
             </div>
 
             <div className="h-full w-full lg:w-[72%] overflow-y-auto overflow-x-hidden">
@@ -243,6 +291,7 @@ export default function Dashboard(props: Props)
                 {pagina === "historico" && <Historico backend={props.backend} main={() => props.main()} videosCurso={() => videosCurso()} setMostrarConfirmacao={() => confirmarApagarConta()} definirConfigTelaApagar={definirConfigTelaApagar}/>}
                 {pagina === "conta" && <Conta backend={backend} main={() => props.main()} setMostrarConfirmacao={() => confirmarApagarConta()} definirConfigTelaApagar={definirConfigTelaApagar} abrirAbaPlano={() => abrirAbaPlano()}/>}
                 {pagina === "videosDoCurso" && <VideosDoCurso backend={backend} main={() => props.main()}/>}
+                {pagina === "admin" && <Admin backend={backend} abrirFecharAlerta={() => abrirFecharAlerta()} adicionarTextoAlerta={adicionarTextoAlerta} setMostrarConfirmacao={() => confirmarApagarConta()} definirConfigTelaApagar={definirConfigTelaApagar} />}
             </div>
         </div>
     )

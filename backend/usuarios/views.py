@@ -6,6 +6,7 @@ from json import loads
 from django.http import JsonResponse
 from cryptography.fernet import Fernet
 from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.hashers import make_password, check_password
 import hashlib
 import requests
 from .models import AZURAUsuario
@@ -137,8 +138,7 @@ def criarUsuario(request):
                 return JsonResponse({'error': 'Email e senha devem ter pelo menos 5 caracteres'}, status=400)
             
             else:
-                senha = hashlib.sha256(senha.encode()).hexdigest() # Gerar o hash da senha
-                senha = removerBytes(senha)
+                senha = make_password(senha)
 
                 plano_atual = f.encrypt(plano.encode()) # Criptografar o plano atual
                 plano_atual = removerBytes(plano_atual)
@@ -267,6 +267,38 @@ def verificar_jwt(request):
         print(e)
         return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})
 
+def verificar_admin(request):
+    try:
+        if request.method != 'GET':
+            return JsonResponse({'error': 'Método não permitido'}, status=405)
+
+        jwt_atual = request.headers.get("Authorization").split(" ")[1]
+
+        if not jwt_atual:
+            return JsonResponse({'error': 'JWT não informado'}, status=400)
+
+        token = jwt.decode(jwt_atual, os.environ['SECRET_KEY_JWT'], algorithms=["HS256"])
+        usuario = AZURAUsuario.objects.get(id=token["id"])
+
+        if not usuario.ativo:
+            return JsonResponse({'error': 'A conta do usuário não está ativa'}, status=400)
+
+        if usuario.admin == True:
+            return JsonResponse({"admin": True})
+
+        else:
+            return JsonResponse({"admin": False})
+
+    except jwt.ExpiredSignatureError:
+        return JsonResponse({'error': 'Sessão inserada'}, status=405)
+
+    except AZURAUsuario.DoesNotExist:
+        return JsonResponse({"error": "Ocorreu um erro usuário não identificado."})
+
+    except Exception as e:
+        print(e)
+        return JsonResponse({"error": "Ocorreu um erro ao verificar se o usuário é administrador."})
+
 def login(request):
     try:
         if request.method == 'POST':
@@ -276,14 +308,11 @@ def login(request):
 
             email_hash = hashlib.sha256(email.encode()).hexdigest() # Gerar o hash do email
 
-            senha_hash = hashlib.sha256(senha.encode()).hexdigest() # Gerar o hash da senha
-            senha_hash = removerBytes(senha_hash)
-
             try:
                 usuario = AZURAUsuario.objects.get(email_hash=email_hash)
 
                 if usuario.ativo:
-                    if usuario.senha == senha_hash:
+                    if check_password(senha, usuario.senha):
                         jwt_login = jwt.encode({'id': str(usuario.id), "iat": datetime.now(timezone.utc), "exp": datetime.now(timezone.utc) + timedelta(hours=1)}, os.environ['SECRET_KEY_JWT'], algorithm='HS256')
 
                         return JsonResponse({'result': True, 'token': jwt_login}, status=200)
